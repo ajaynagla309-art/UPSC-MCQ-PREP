@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSC MCQ Study Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button.secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        button.secondary:hover {
+            background: #e0e0e0;
+        }
+
+        button.delete {
+            background: #e74c3c;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        button.delete:hover {
+            background: #c0392b;
+        }
+
+        .mcq-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .mcq-card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .mcq-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .mcq-card.bookmarked {
+            background: #fff8f0;
+            border-color: #f39c12;
+        }
+
+        .mcq-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .mcq-number {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .mcq-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .bookmark-btn {
+            background: none;
+            border: 2px solid #f39c12;
+            color: #f39c12;
+            padding: 6px 12px;
+            font-size: 1.2em;
+            border-radius: 5px;
+        }
+
+        .bookmark-btn.bookmarked {
+            background: #f39c12;
+            color: white;
+        }
+
+        .mcq-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .option {
+            background: white;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-left-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.selected {
+            background: #d4e8ff;
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        .answer-section {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .answer-section.show {
+            display: block;
+        }
+
+        .answer-section h4 {
+            color: #28a745;
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .timer {
+            display: inline-block;
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .content {
+                padding: 20px;
+            }
+            .mcq-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 UPSC MCQ Study Platform</h1>
+            <p>The Hindu Analysis - February 20, 2026</p>
+        </div>
+
+        <div class="content">
+            <!-- Stats Section -->
+            <div class="stats" id="statsContainer"></div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('add')">➕ Add MCQ</button>
+                <button class="tab" onclick="switchTab('study')">📖 Study</button>
+                <button class="tab" onclick="switchTab('bookmarks')">⭐ Bookmarks</button>
+                <button class="tab" onclick="switchTab('practice')">⏱️ Practice Test</button>
+            </div>
+
+            <!-- Add MCQ Tab -->
+            <div id="add" class="tab-content active">
+                <div class="section">
+                    <div class="section-title">Add New MCQ</div>
+                    
+                    <div class="input-group">
+                        <label>MCQ Number:</label>
+                        <input type="text" id="mcqNumber" placeholder="e.g., MCQ 1">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Topic:</label>
+                        <input type="text" id="topic" placeholder="e.g., Rare Earth Elements">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Question:</label>
+                        <textarea id="question" placeholder="Enter the MCQ question"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Option A:</label>
+                        <input type="text" id="optionA" placeholder="Option A">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Option B:</label>
+                        <input type="text" id="optionB" placeholder="Option B">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Option C:</label>
+                        <input type="text" id="optionC" placeholder="Option C">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Option D:</label>
+                        <input type="text" id="optionD" placeholder="Option D">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Correct Answer:</label>
+                        <select id="correctAnswer">
+                            <option value="">Select correct answer</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Difficulty:</label>
+                        <select id="difficulty">
+                            <option value="Easy">Easy</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+
+                    <button onclick="addMCQ()">➕ Add MCQ</button>
+                    <button class="secondary" onclick="loadSampleMCQs()">📥 Load Sample MCQs</button>
+                </div>
+            </div>
+
+            <!-- Study Tab -->
+            <div id="study" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Study MCQs</div>
+                    
+                    <div class="filter-group">
+                        <input type="text" id="searchQuery" placeholder="Search MCQs..." onkeyup="filterMCQs()">
+                        <select id="topicFilter" onchange="filterMCQs()">
+                            <option value="">All Topics</option>
+                        </select>
+                        <select id="difficultyFilter" onchange="filterMCQs()">
+                            <option value="">All Difficulties</option>
+                            <option value="Easy">Easy</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+
+                    <div id="mcqContainer" class="mcq-list"></div>
+                </div>
+            </div>
+
+            <!-- Bookmarks Tab -->
+            <div id="bookmarks" class="tab-content">
+                <div class="section">
+                    <div class="section-title">⭐ Bookmarked MCQs</div>
+                    <div id="bookmarkContainer" class="mcq-list"></div>
+                </div>
+            </div>
+
+            <!-- Practice Test Tab -->
+            <div id="practice" class="tab-content">
+                <div class="section">
+                    <div class="section-title">⏱️ Practice Test</div>
+                    
+                    <div class="input-group">
+                        <label>Number of Questions:</label>
+                        <input type="number" id="practiceCount" value="5" min="1">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Time per Question (seconds):</label>
+                        <input type="number" id="timePerQuestion" value="120" min="30">
+                    </div>
+
+                    <button onclick="startPracticeTest()">🚀 Start Test</button>
+
+                    <div id="practiceTestContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data management
+        let mcqs = JSON.parse(localStorage.getItem('mcqs')) || [];
+        let bookmarks = JSON.parse(localStorage.getItem('bookmarks')) || [];
+        let userAnswers = {};
+
+        // Initialize
+        window.addEventListener('load', () => {
+            displayStats();
+            renderMCQs();
+            populateTopicFilter();
+        });
+
+        // Add MCQ
+        function addMCQ() {
+            const mcq = {
+                id: Date.now(),
+                number: document.getElementById('mcqNumber').value,
+                topic: document.getElementById('topic').value,
+                question: document.getElementById('question').value,
+                options: {
+                    A: document.getElementById('optionA').value,
+                    B: document.getElementById('optionB').value,
+                    C: document.getElementById('optionC').value,
+                    D: document.getElementById('optionD').value
+                },
+                correct: document.getElementById('correctAnswer').value,
+                difficulty: document.getElementById('difficulty').value
+            };
+
+            if (!mcq.number || !mcq.question || !mcq.options.A || !mcq.correct) {
+                alert('Please fill all required fields!');
+                return;
+            }
+
+            mcqs.push(mcq);
+            saveMCQs();
+            clearForm();
+            alert('MCQ added successfully! ✅');
+            renderMCQs();
+            populateTopicFilter();
+            displayStats();
+        }
+
+        // Load Sample MCQs
+        function loadSampleMCQs() {
+            const samples = [
+                {
+                    id: Date.now() + 1,
+                    number: 'MCQ 1',
+                    topic: 'Rare Earth Magnets',
+                    question: 'Which of the following statements about India\'s Rare Earth Permanent Magnet Manufacturing Scheme is/are CORRECT?\n\n1. The scheme targets 6,000 metric tonnes annual production with ₹7,280 crore investment.\n2. Neodymium-Iron-Boron magnets are for renewable energy; Samarium-Cobalt for defense.\n3. China dominates due to technology, not natural reserves.\n4. Coastal states have monazite deposits and port connectivity.',
+                    options: {
+                        A: '1 and 2 only',
+                        B: '2 and 4 only',
+                        C: '1, 2, and 4 only',
+                        D: '2, 3, and 4 only'
+                    },
+                    correct: 'C',
+                    difficulty: 'Hard'
+                },
+                {
+                    id: Date.now() + 2,
+                    number: 'MCQ 2',
+                    topic: 'Nilgiri Tahr',
+                    question: 'Which statements regarding Nilgiri Tahr are INCORRECT?\n\n1. Endemic to Western Ghats only.\n2. Invasive species don\'t directly threaten population.\n3. IUCN status = Schedule 1 protection (identical).\n4. Eravikulam has largest population but concentration risk.',
+                    options: {
+                        A: 'Only 1',
+                        B: 'Only 2 and 3',
+                        C: 'Only 3',
+                        D: '2 and 3 only'
+                    },
+                    correct: 'B',
+                    difficulty: 'Hard'
+                },
+                {
+                    id: Date.now() + 3,
+                    number: 'MCQ 3',
+                    topic: 'RTI vs DPDP',
+                    question: 'Which BEST explains the constitutional contradiction between RTI Amendment and DPDP Act?\n\n1. DPDP allows government data collection without consent; amended RTI prevents citizen access.\n2. Article 19(1)(a) guarantees info access but amendment restricts it.\n3. EU GDPR proves privacy and transparency are mutually exclusive.\n4. Public interest override removal only affects individual complaints.',
+                    options: {
+                        A: 'Statements 1 and 2 correctly identify the problem',
+                        B: 'Statements 1 and 3 both valid',
+                        C: 'Statements 2 and 4 together explain scope',
+                        D: 'Statement 3 alone is most relevant'
+                    },
+                    correct: 'A',
+                    difficulty: 'Hard'
+                },
+                {
+                    id: Date.now() + 4,
+                    number: 'MCQ 4',
+                    topic: 'Aviation Regulation',
+                    question: 'DGCA\'s amendment allowing immediate 30-day bans presents a governance dilemma. Which analysis BEST captures the underlying tension?\n\n1. Safety-first: Speed justified even with false positives.\n2. Consumer protection: Lack of clarity enables regulatory capture.\n3. Comparative precedent: Other sectors don\'t need committees.\n4. Institutional design: Parallel tracks for safety vs. grievances.',
+                    options: {
+                        A: '1 alone—safety overrides due process',
+                        B: '2 alone—due process protects consumers',
+                        C: 'Statements 2 and 4—problem AND solution',
+                        D: 'Statements 1 and 3—efficiency justifies risk'
+                    },
+                    correct: 'C',
+                    difficulty: 'Hard'
+                }
+            ];
+
+            mcqs = [...mcqs, ...samples];
+            saveMCQs();
+            alert('Sample MCQs loaded! ✅');
+            renderMCQs();
+            populateTopicFilter();
+            displayStats();
+        }
+
+        // Render MCQs
+        function renderMCQs() {
+            const container = document.getElementById('mcqContainer');
+            if (mcqs.length === 0) {
+                container.innerHTML = '<div class="empty-state">No MCQs yet. Add one to get started! 📚</div>';
+                return;
+            }
+
+            container.innerHTML = mcqs.map(mcq => `
+                <div class="mcq-card ${bookmarks.includes(mcq.id) ? 'bookmarked' : ''}">
+                    <div class="mcq-header">
+                        <span class="mcq-number">${mcq.number}</span>
+                        <div class="mcq-actions">
+                            <button class="bookmark-btn ${bookmarks.includes(mcq.id) ? 'bookmarked' : ''}" 
+                                    onclick="toggleBookmark(${mcq.id})">⭐</button>
+                            <button class="delete" onclick="deleteMCQ(${mcq.id})">Delete</button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 10px;">
+                        <span style="display: inline-block; background: #e3f2fd; color: #1976d2; padding: 5px 12px; border-radius: 5px; font-size: 0.9em; margin-right: 10px;">${mcq.topic}</span>
+                        <span style="display: inline-block; background: ${mcq.difficulty === 'Easy' ? '#d4edda' : mcq.difficulty === 'Moderate' ? '#fff3cd' : '#f8d7da'}; color: ${mcq.difficulty === 'Easy' ? '#155724' : mcq.difficulty === 'Moderate' ? '#856404' : '#721c24'}; padding: 5px 12px; border-radius: 5px; font-size: 0.9em;">${mcq.difficulty}</span>
+                    </div>
+
+                    <div class="mcq-text">${mcq.question}</div>
+
+                    <div id="options-${mcq.id}">
+                        ${['A', 'B', 'C', 'D'].map(opt => `
+                            <div class="option" onclick="selectOption(${mcq.id}, '${opt}')">
+                                <strong>${opt})</strong> ${mcq.options[opt]}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="showAnswer(${mcq.id})" style="margin-top: 15px;">Show Answer</button>
+                    <div id="answer-${mcq.id}" class="answer-section" style="display: none;">
+                        <h4>✅ Correct Answer: ${mcq.correct}</h4>
+                        <p>${mcq.options[mcq.correct]}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display Stats
+        function displayStats() {
+            const total = mcqs.length;
+            const easy = mcqs.filter(m => m.difficulty === 'Easy').length;
+            const moderate = mcqs.filter(m => m.difficulty === 'Moderate').length;
+            const hard = mcqs.filter(m => m.difficulty === 'Hard').length;
+
+            document.getElementById('statsContainer').innerHTML = `
+                <div class="stat-card">
+                    <span class="stat-number">${total}</span>
+                    <span class="stat-label">Total MCQs</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">${easy}</span>
+                    <span class="stat-label">Easy</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">${moderate}</span>
+                    <span class="stat-label">Moderate</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">${hard}</span>
+                    <span class="stat-label">Hard</span>
+                </div>
+            `;
+        }
+
+        // Toggle Bookmark
+        function toggleBookmark(id) {
+            const index = bookmarks.indexOf(id);
+            if (index > -1) {
+                bookmarks.splice(index, 1);
+            } else {
+                bookmarks.push(id);
+            }
+            localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+            renderMCQs();
+            renderBookmarks();
+        }
+
+        // Delete MCQ
+        function deleteMCQ(id) {
+            if (confirm('Are you sure? This cannot be undone.')) {
+                mcqs = mcqs.filter(m => m.id !== id);
+                bookmarks = bookmarks.filter(b => b !== id);
+                saveMCQs();
+                renderMCQs();
+                populateTopicFilter();
+                displayStats();
+            }
+        }
+
+        // Show Answer
+        function showAnswer(id) {
+            const answerDiv = document.getElementById(`answer-${id}`);
+            answerDiv.style.display = answerDiv.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Select Option
+        function selectOption(id, option) {
+            userAnswers[id] = option;
+            const mcq = mcqs.find(m => m.id === id);
+            const optionsDiv = document.getElementById(`options-${id}`);
+            const options = optionsDiv.querySelectorAll('.option');
+
+            options.forEach((opt, index) => {
+                const letter = String.fromCharCode(65 + index);
+                opt.classList.remove('selected', 'correct', 'incorrect');
+                
+                if (letter === option) {
+                    opt.classList.add('selected');
+                    if (letter === mcq.correct) {
+                        opt.classList.add('correct');
+                    } else {
+                        opt.classList.add('incorrect');
+                    }
+                } else if (letter === mcq.correct) {
+                    opt.classList.add('correct');
+                }
+            });
+        }
+
+        // Render Bookmarks
+        function renderBookmarks() {
+            const container = document.getElementById('bookmarkContainer');
+            const bookmarkedMCQs = mcqs.filter(m => bookmarks.includes(m.id));
+            
+            if (bookmarkedMCQs.length === 0) {
+                container.innerHTML = '<div class="empty-state">No bookmarks yet. Add some! ⭐</div>';
+                return;
+            }
+
+            container.innerHTML = bookmarkedMCQs.map(mcq => `
+                <div class="mcq-card bookmarked">
+                    <div class="mcq-header">
+                        <span class="mcq-number">${mcq.number}</span>
+                        <button class="bookmark-btn bookmarked" onclick="toggleBookmark(${mcq.id})">⭐</button>
+                    </div>
+                    <div class="mcq-text">${mcq.question}</div>
+                    <button onclick="showAnswer(${mcq.id})">Show Answer</button>
+                </div>
+            `).join('');
+        }
+
+        // Filter MCQs
+        function filterMCQs() {
+            const search = document.getElementById('searchQuery').value.toLowerCase();
+            const topic = document.getElementById('topicFilter').value;
+            const difficulty = document.getElementById('difficultyFilter').value;
+
+            const filtered = mcqs.filter(m => {
+                const matchSearch = m.question.toLowerCase().includes(search) || m.topic.toLowerCase().includes(search);
+                const matchTopic = !topic || m.topic === topic;
+                const matchDifficulty = !difficulty || m.difficulty === difficulty;
+                return matchSearch && matchTopic && matchDifficulty;
+            });
+
+            document.getElementById('mcqContainer').innerHTML = filtered.length === 0 
+                ? '<div class="empty-state">No MCQs match your filters 🔍</div>'
+                : filtered.map(mcq => `
+                    <div class="mcq-card ${bookmarks.includes(mcq.id) ? 'bookmarked' : ''}">
+                        <div class="mcq-header">
+                            <span class="mcq-number">${mcq.number}</span>
+                            <div class="mcq-actions">
+                                <button class="bookmark-btn ${bookmarks.includes(mcq.id) ? 'bookmarked' : ''}" 
+                                        onclick="toggleBookmark(${mcq.id})">⭐</button>
+                                <button class="delete" onclick="deleteMCQ(${mcq.id})">Delete</button>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <span style="display: inline-block; background: #e3f2fd; color: #1976d2; padding: 5px 12px; border-radius: 5px; font-size: 0.9em; margin-right: 10px;">${mcq.topic}</span>
+                        </div>
+                        <div class="mcq-text">${mcq.question}</div>
+                        <button onclick="showAnswer(${mcq.id})">Show Answer</button>
+                    </div>
+                `).join('');
+        }
+
+        // Populate Topic Filter
+        function populateTopicFilter() {
+            const topics = [...new Set(mcqs.map(m => m.topic))];
+            const filter = document.getElementById('topicFilter');
+            filter.innerHTML = '<option value="">All Topics</option>' + 
+                topics.map(t => `<option value="${t}">${t}</option>`).join('');
+        }
+
+        // Practice Test
+        function startPracticeTest() {
+            if (mcqs.length === 0) {
+                alert('Add some MCQs first! 📚');
+                return;
+            }
+
+            const count = parseInt(document.getElementById('practiceCount').value);
+            const timePerQ = parseInt(document.getElementById('timePerQuestion').value);
+            
+            const shuffled = [...mcqs].sort(() => Math.random() - 0.5).slice(0, Math.min(count, mcqs.length));
+            
+            let currentQ = 0;
+            let score = 0;
+            userAnswers = {};
+
+            function displayQuestion() {
+                if (currentQ >= shuffled.length) {
+                    showResults(score, shuffled.length);
+                    return;
+                }
+
+                const mcq = shuffled[currentQ];
+                const container = document.getElementById('practiceTestContainer');
+                
+                container.innerHTML = `
+                    <div class="timer">⏱️ Time left: ${timePerQ}s</div>
+                    <div style="margin-bottom: 20px;">
+                        <h3>Question ${currentQ + 1}/${shuffled.length}</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${((currentQ + 1) / shuffled.length) * 100}%">
+                                ${Math.round(((currentQ + 1) / shuffled.length) * 100)}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mcq-card">
+                        <div class="mcq-text">${mcq.question}</div>
+                        <div>
+                            ${['A', 'B', 'C', 'D'].map(opt => `
+                                <div class="option" onclick="userAnswers['${currentQ}'] = '${opt}'; this.classList.add('selected');">
+                                    <strong>${opt})</strong> ${mcq.options[opt]}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <button onclick="nextQuestion(${shuffled.length}, ${timePerQ})" style="margin-top: 20px;">Next Question →</button>
+                `;
+
+                let timeLeft = timePerQ;
+                const timer = setInterval(() => {
+                    timeLeft--;
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        nextQuestion(shuffled.length, timePerQ);
+                    }
+                }, 1000);
+            }
+
+            window.nextQuestion = function(length, timePerQ) {
+                const mcq = shuffled[currentQ];
+                if (userAnswers[currentQ] === mcq.correct) {
+                    score++;
+                }
+                currentQ++;
+                displayQuestion();
+            };
+
+            window.showResults = function(finalScore, total) {
+                const percentage = Math.round((finalScore / total) * 100);
+                document.getElementById('practiceTestContainer').innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <h2>🎯 Test Complete!</h2>
+                        <div style="font-size: 3em; margin: 20px 0; color: #667eea; font-weight: bold;">
+                            ${finalScore}/${total}
+                        </div>
+                        <div style="font-size: 1.5em; margin-bottom: 30px;">
+                            Score: ${percentage}%
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%">${percentage}%</div>
+                        </div>
+                        <button onclick="switchTab('practice')" style="margin-top: 30px;">Try Again</button>
+                    </div>
+                `;
+            };
+
+            displayQuestion();
+        }
+
+        // Utility Functions
+        function saveMCQs() {
+            localStorage.setItem('mcqs', JSON.stringify(mcqs));
+        }
+
+        function clearForm() {
+            document.getElementById('mcqNumber').value = '';
+            document.getElementById('topic').value = '';
+            document.getElementById('question').value = '';
+            document.getElementById('optionA').value = '';
+            document.getElementById('optionB').value = '';
+            document.getElementById('optionC').value = '';
+            document.getElementById('optionD').value = '';
+            document.getElementById('correctAnswer').value = '';
+            document.getElementById('difficulty').value = 'Moderate';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tab === 'bookmarks') {
+                renderBookmarks();
+            }
+        }
+    </script>
+</body>
+</html>
+```
+
+4. Scroll down, click **"Commit new file"** → **"Commit changes"**
+
+---
+
+### **STEP 4: Deploy to Vercel (3 minutes)**
+
+1. Go to: **https://vercel.com**
+2. Click **"Sign up"** → Use **GitHub account** (click "Continue with GitHub")
+3. Authorize Vercel
+4. Click **"New Project"**
+5. Select your repository: **`upsc-mcq-prep`**
+6. Click **"Deploy"** → **Wait 2-3 minutes** ⏳
+
+---
+
+### **STEP 5: Your Website is LIVE! 🎉**
+
+After deployment completes, you'll get a link like:
+```
+https://upsc-mcq-prep.vercel.app
